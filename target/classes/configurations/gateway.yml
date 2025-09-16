@@ -1,0 +1,67 @@
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+
+
+      routes:
+        - id: test-wrapper-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/test-wrapper/**
+          filters:
+            - StripPrefix=2
+            - AddRequestHeader=X-Called-From-Gateway, true
+        - id: test-wrapper-swagger
+          uri: http://localhost:8082
+          predicates:
+              - Path=/api/test-wrapper/swagger-ui/**, /api/test-wrapper/v3/api-docs/**
+          filters:
+              - StripPrefix=2
+              - AddRequestHeader=X-Called-From-Gateway, true
+        - id: user-service
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - StripPrefix=2
+            - AddRequestHeader=X-Called-From-Gateway, true
+        - id: user-swagger
+          uri: http://localhost:8085
+          predicates:
+              - Path=/api/users/swagger-ui/**, /api/users/v3/api-docs/**
+          filters:
+              - StripPrefix=2
+              - AddRequestHeader=X-Called-From-Gateway, true
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+server:
+  port: 8081
+
+# Actuator endpoints for monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+# Disable Eureka client
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+app:
+  jwtSecret: d2FqZCBGcnI0b25naGVuZk9QWk52VkdqWkI5cVNSUnZlc3RuRFp6T2ZlTzF1TkxQOTY=
+  jwtExpirationMs: 36000000
+  jwtRefreshExpirationMs: 86400000
+
